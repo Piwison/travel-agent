@@ -16,6 +16,7 @@ Personal travel agent powered by Claude: a custom agent harness (model ↔ tool 
 - `src/tools/` — one file per tool, registered in `src/tools/index.ts`. `travelTools` are client-executed; `travelServerTools` (web search) run on Anthropic's side.
 - `src/prompts/system.ts` — the persona. **Keep it frozen** (no timestamps/interpolation) — it carries a `cache_control` breakpoint for prompt caching.
 - `src/config.ts` — model (`claude-opus-4-8` default), max tokens, effort, iteration cap; all env-overridable.
+- `src/trip.ts` + `trip.json` — trip profile (destination, dates, what's already booked). The CLI injects it into the **first user message** as a `<trip-context>` block — never into the system prompt, which must stay frozen for caching. The prompt tells the model to treat it as ground truth and skip searches for already-booked items.
 
 ## Conventions
 

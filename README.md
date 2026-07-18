@@ -17,6 +17,25 @@ Agent: ...streams a plan, searching flights/hotels via tools...
 
 Confirmed plans are saved to `itineraries/*.md` by the `save_itinerary` tool.
 
+## Your trip: `trip.json`
+
+`trip.json` holds facts about the current trip. It's loaded at startup and handed to the agent with your first message (as a `<trip-context>` block), so the agent never re-asks about — or re-searches — things that are already settled. It's currently set to a Japan trip with the flight and hotel already booked; fill in dates, cities, and booking details as you have them:
+
+```json
+{
+  "destination": "Japan",
+  "cities": ["Tokyo", "Kyoto"],
+  "dates": { "start": "2026-11-02", "end": "2026-11-09" },
+  "bookings": {
+    "flight": { "booked": true, "details": "TPE -> NRT, arrives 13:40" },
+    "hotel": { "booked": true, "details": "Shinjuku, 5 nights" }
+  },
+  "interests": ["food", "temples"]
+}
+```
+
+Empty fields are omitted from the context, so a sparse file is fine. Delete the file to go back to fully open-ended planning.
+
 ## How the harness works
 
 `src/harness/agent.ts` owns the conversation history and drives one loop per user turn:
@@ -49,6 +68,7 @@ Design choices:
 src/
 ├── index.ts            # CLI chat entry point (readline REPL)
 ├── config.ts           # model / token / effort configuration (env-overridable)
+├── trip.ts             # trip.json loader + <trip-context> formatter
 ├── harness/
 │   ├── agent.ts        # the agentic loop — conversation state, tool dispatch
 │   └── types.ts        # AgentTool interface (definition + handler)

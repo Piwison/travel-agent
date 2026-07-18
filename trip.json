@@ -1,0 +1,13 @@
+{
+  "destination": "Japan",
+  "cities": [],
+  "dates": { "start": "", "end": "" },
+  "origin": "",
+  "travellers": null,
+  "bookings": {
+    "flight": { "booked": true, "details": "" },
+    "hotel": { "booked": true, "details": "" }
+  },
+  "interests": [],
+  "notes": ""
+}
