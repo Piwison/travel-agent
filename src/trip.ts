@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
 export interface TripBooking {
@@ -31,6 +31,38 @@ export function loadTrip(file: string = TRIP_FILE): Trip | null {
     throw error;
   }
   return JSON.parse(raw) as Trip;
+}
+
+export function saveTrip(trip: Trip, file: string = TRIP_FILE): void {
+  writeFileSync(file, JSON.stringify(trip, null, 2) + "\n", "utf8");
+}
+
+/** A partial update to the trip — only the fields that changed. */
+export interface TripPatch extends Omit<Partial<Trip>, "bookings"> {
+  bookings?: { flight?: Partial<TripBooking>; hotel?: Partial<TripBooking> };
+}
+
+/** Deep-merges a patch into the current trip. Arrays are replaced, not appended. */
+export function applyTripPatch(current: Trip, patch: TripPatch): Trip {
+  const next: Trip = { ...current, ...patch, bookings: current.bookings, dates: current.dates };
+
+  if (patch.dates) {
+    next.dates = { ...current.dates, ...patch.dates };
+  }
+  if (patch.bookings) {
+    next.bookings = { ...current.bookings };
+    for (const key of ["flight", "hotel"] as const) {
+      const bookingPatch = patch.bookings[key];
+      if (bookingPatch) {
+        const existing = current.bookings?.[key];
+        next.bookings[key] = {
+          booked: bookingPatch.booked ?? existing?.booked ?? false,
+          details: bookingPatch.details ?? existing?.details,
+        };
+      }
+    }
+  }
+  return next;
 }
 
 /** Renders the trip as a compact context block; empty fields are omitted. */

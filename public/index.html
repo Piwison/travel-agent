@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Personal Travel App</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header>
+    <h1>Personal Travel App</h1>
+    <p id="trip-headline">Your trip</p>
+  </header>
+
+  <main>
+    <section class="col">
+      <div class="card">
+        <div class="card-head">
+          <h2>Trip</h2>
+          <button id="edit-trip" type="button">Edit</button>
+        </div>
+        <dl id="trip-view"></dl>
+
+        <form id="trip-form" hidden>
+          <label>Destination <input name="destination" /></label>
+          <label>Cities (comma-separated) <input name="cities" /></label>
+          <div class="row">
+            <label>Start <input name="start" type="date" /></label>
+            <label>End <input name="end" type="date" /></label>
+          </div>
+          <div class="row">
+            <label>Origin <input name="origin" /></label>
+            <label>Travellers <input name="travellers" type="number" min="1" /></label>
+          </div>
+          <label class="check"><input name="flight_booked" type="checkbox" /> Flight booked</label>
+          <label>Flight details <input name="flight_details" placeholder="e.g. BR198 TPE→NRT, arrives 13:40" /></label>
+          <label class="check"><input name="hotel_booked" type="checkbox" /> Hotel booked</label>
+          <label>Hotel details <input name="hotel_details" placeholder="e.g. Shinjuku, 5 nights" /></label>
+          <label>Interests (comma-separated) <input name="interests" /></label>
+          <label>Notes <textarea name="notes" rows="2"></textarea></label>
+          <div class="row">
+            <button type="submit">Save</button>
+            <button type="button" id="cancel-edit">Cancel</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>Itineraries</h2></div>
+        <ul id="itinerary-list"><li class="muted">Nothing saved yet — plan with the agent.</li></ul>
+        <pre id="itinerary-view" hidden></pre>
+      </div>
+    </section>
+
+    <section class="col card chat">
+      <div class="card-head">
+        <h2>Travel agent</h2>
+        <button id="reset-chat" type="button">New chat</button>
+      </div>
+      <div id="messages">
+        <div class="msg agent">Hi! I know the flight and hotel are booked — tell me what you'd like to plan for Japan.</div>
+      </div>
+      <form id="chat-form">
+        <input id="chat-input" placeholder="Plan my days in Tokyo…" autocomplete="off" />
+        <button type="submit" id="chat-send">Send</button>
+      </form>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
