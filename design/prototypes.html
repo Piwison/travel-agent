@@ -1,555 +1,365 @@
-<title>旅遊 App 設計提案 — 方案 B Light Mode 微調</title>
+<title>旅遊 App — 版本 2 掛牆板・大阪關西行</title>
 <style>
   :root {
-    --bg: #ECEDF0;
-    --card: #FFFFFF;
-    --ink: #1B1D22;
-    --muted: #5C6270;
-    --line: #D9DCE2;
-    --accent: #3E5C76;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: #101216; --card: #191C22; --ink: #E8E9EC;
-      --muted: #9AA1AD; --line: #2A2E36; --accent: #8FB0CC;
-    }
-  }
-  :root[data-theme="dark"] {
-    --bg: #101216; --card: #191C22; --ink: #E8E9EC;
-    --muted: #9AA1AD; --line: #2A2E36; --accent: #8FB0CC;
-  }
-  :root[data-theme="light"] {
     --bg: #ECEDF0; --card: #FFFFFF; --ink: #1B1D22;
     --muted: #5C6270; --line: #D9DCE2; --accent: #3E5C76;
   }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #101216; --card: #191C22; --ink: #E8E9EC; --muted: #9AA1AD; --line: #2A2E36; --accent: #8FB0CC; }
+  }
+  :root[data-theme="dark"] { --bg: #101216; --card: #191C22; --ink: #E8E9EC; --muted: #9AA1AD; --line: #2A2E36; --accent: #8FB0CC; }
+  :root[data-theme="light"] { --bg: #ECEDF0; --card: #FFFFFF; --ink: #1B1D22; --muted: #5C6270; --line: #D9DCE2; --accent: #3E5C76; }
 
   * { box-sizing: border-box; }
   body {
-    margin: 0;
-    background: var(--bg);
-    color: var(--ink);
+    margin: 0; background: var(--bg); color: var(--ink);
     font-family: "PingFang TC", "Hiragino Sans", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
     -webkit-font-smoothing: antialiased;
   }
   button { font: inherit; cursor: pointer; }
-  button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  button:focus-visible, .pb-item:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-  /* ============ 展示頁外框 ============ */
-  .chrome-head {
-    max-width: 960px; margin: 0 auto;
-    padding: 28px 20px 8px;
-    text-align: center;
-  }
-  .eyebrow {
-    font-size: 11px; letter-spacing: .22em; color: var(--muted);
-    text-transform: uppercase; margin: 0 0 8px;
-  }
-  .chrome-head h1 {
-    font-size: clamp(20px, 4vw, 27px); margin: 0 0 4px;
-    font-weight: 700; letter-spacing: .02em; text-wrap: balance;
-  }
+  .chrome-head { max-width: 960px; margin: 0 auto; padding: 26px 20px 6px; text-align: center; }
+  .eyebrow { font-size: 11px; letter-spacing: .22em; color: var(--muted); text-transform: uppercase; margin: 0 0 8px; }
+  .chrome-head h1 { font-size: clamp(20px, 4vw, 27px); margin: 0 0 4px; font-weight: 700; letter-spacing: .02em; text-wrap: balance; }
   .chrome-head p.sub { color: var(--muted); font-size: 14px; margin: 0; }
 
-  .tabs {
-    position: sticky; top: 0; z-index: 50;
-    display: flex; gap: 8px; justify-content: center;
-    padding: 12px 16px;
-    background: color-mix(in srgb, var(--bg) 86%, transparent);
-    backdrop-filter: blur(10px);
-  }
-  .tab {
-    border: 1px solid var(--line);
-    background: var(--card); color: var(--muted);
-    border-radius: 999px; padding: 8px 14px;
-    font-size: 13.5px; font-weight: 600;
-    transition: all .2s ease;
-  }
-  .tab .en { font-size: 10px; letter-spacing: .12em; opacity: .7; display: block; font-weight: 500; }
-  .tab[aria-selected="true"] {
-    background: var(--ink); color: var(--bg); border-color: var(--ink);
-  }
-
-  main {
-    max-width: 960px; margin: 0 auto;
-    padding: 12px 16px 48px;
-    display: flex; flex-wrap: wrap; gap: 28px;
-    justify-content: center; align-items: flex-start;
-  }
-  .stage { display: flex; flex-direction: column; align-items: center; gap: 14px; }
-  .replay {
+  .toolbar { display: flex; gap: 8px; justify-content: center; padding: 12px 16px 2px; }
+  .chip {
     border: 1px solid var(--line); background: var(--card); color: var(--muted);
-    border-radius: 999px; padding: 7px 18px; font-size: 13px;
+    border-radius: 999px; padding: 7px 16px; font-size: 13px; font-weight: 600; transition: all .2s ease;
   }
-  .replay:hover { color: var(--ink); }
+  .chip[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+
+  main { max-width: 960px; margin: 0 auto; padding: 12px 16px 48px; display: flex; flex-wrap: wrap; gap: 28px; justify-content: center; align-items: flex-start; }
+  .stage { display: flex; flex-direction: column; align-items: center; gap: 14px; }
 
   .notes { flex: 1 1 300px; max-width: 400px; min-width: 270px; }
-  .note { display: none; }
-  .note.active { display: block; animation: noteIn .4s ease both; }
-  @keyframes noteIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
   .note h2 { font-size: 18px; margin: 6px 0 2px; }
   .note .tagline { color: var(--muted); font-size: 13px; margin: 0 0 14px; }
-  .note-card {
-    background: var(--card); border: 1px solid var(--line);
-    border-radius: 14px; padding: 14px 16px; margin-bottom: 10px;
-  }
-  .note-card h3 {
-    margin: 0 0 6px; font-size: 11px; letter-spacing: .18em;
-    color: var(--muted); font-weight: 600;
-  }
+  .note-card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; margin-bottom: 10px; }
+  .note-card h3 { margin: 0 0 6px; font-size: 11px; letter-spacing: .18em; color: var(--muted); font-weight: 600; }
   .note-card p, .note-card li { font-size: 13.5px; line-height: 1.75; margin: 0; }
   .note-card ul { margin: 0; padding-left: 18px; }
+  .note-card .draft { color: var(--accent); font-weight: 600; }
 
   /* ============ 手機外框 ============ */
   .phone {
-    width: min(392px, calc(100vw - 20px));
-    background: #0B0B0E;
-    border-radius: 46px;
-    padding: 10px;
+    width: min(392px, calc(100vw - 20px)); background: #0B0B0E; border-radius: 46px; padding: 10px;
     box-shadow: 0 24px 60px -20px rgba(0,0,0,.45), 0 0 0 1px rgba(255,255,255,.06) inset;
   }
-  .screen {
-    position: relative;
-    border-radius: 37px;
-    overflow: hidden;
-    height: clamp(600px, 76vh, 800px);
-    background: #000;
-  }
-  .notch {
-    position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
-    width: 110px; height: 26px; border-radius: 999px;
-    background: #0B0B0E; z-index: 40;
-  }
-  .proto {
-    position: absolute; inset: 0;
-    overflow-y: auto; overflow-x: hidden;
-    display: none;
-    scrollbar-width: none;
-  }
-  .proto::-webkit-scrollbar { display: none; }
-  .proto.active { display: block; }
+  .screen { position: relative; border-radius: 37px; overflow: hidden; height: clamp(600px, 76vh, 800px); background: #000; }
+  .notch { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); width: 110px; height: 26px; border-radius: 999px; background: #0B0B0E; z-index: 40; }
 
   /* ================================================================
-     方案 B「發車板」 — 共用結構（顏色全部走變數，三個版本各自覆寫）
+     版本 2「掛牆板」 — 亮介面 + 發光 LED 板
+     顏色走變數；.dark 時整個 app 換成深色調
      ================================================================ */
   .pb {
-    background: var(--pbg);
-    color: var(--pink);
+    position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden; scrollbar-width: none;
+    background: var(--pbg); color: var(--pink);
     font-family: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, monospace;
+    --pbg: #EEF1F4; --pink: #18222E; --psub: #46525F; --pmut: #67737F;
+    --pline: #D8DEE6; --rowline: #E7EBF0;
+    --pamber: #B36B00; --pcyan: #0C7C94; --pgreen: #15854F;
+    --navbg: rgba(238,241,244,.92); --cardbg: #FFFFFF;
+    --cardshadow: 0 6px 18px -12px rgba(24,34,46,.22);
+    transition: background .4s ease, color .4s ease;
   }
-  .pb-top {
-    padding: 58px 20px 0;
-    display: flex; align-items: center; gap: 8px;
-    font-size: 11px; letter-spacing: .18em; color: var(--pmut);
+  .pb::-webkit-scrollbar { display: none; }
+  .pb.dark {
+    --pbg: #0A0D13; --pink: #E9EDF4; --psub: #B9C2D0; --pmut: #7A8598;
+    --pline: #232B3B; --rowline: #161B26;
+    --pamber: #FFB300; --pcyan: #4FD1E0; --pgreen: #35D07F;
+    --navbg: rgba(10,13,19,.9); --cardbg: #10141D;
+    --cardshadow: 0 10px 26px -14px rgba(0,0,0,.6);
   }
+
+  .pb-top { padding: 58px 20px 0; display: flex; align-items: center; gap: 8px; font-size: 11px; letter-spacing: .18em; color: var(--pmut); }
   .pb-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--pgreen); animation: pbPulse 1.6s ease infinite; }
   @keyframes pbPulse { 50% { opacity: .3; } }
   .pb-clock { margin-left: auto; color: var(--pamber); font-variant-numeric: tabular-nums; }
 
-  .pb-herowrap { margin: var(--heromargin, 0); background: var(--herobg, transparent); border-radius: var(--heroradius, 0); padding: var(--heropad, 0); box-shadow: var(--heroshadow, none); }
-  .pb-hero { padding: 18px 20px 6px; }
-  .pb-label { margin: 0; font-size: 11px; letter-spacing: .26em; color: var(--pmut); }
-  .pb-dest {
-    margin: 6px 0 2px; font-size: 52px; font-weight: 700; letter-spacing: .04em;
-    color: var(--pamberhero);
-    text-shadow: 0 0 22px var(--pglow);
+  /* 發光 LED 板：永遠深色，無論 app 亮暗 */
+  .led {
+    margin: 12px 14px 0; border-radius: 16px; overflow: hidden;
+    background: linear-gradient(180deg, #0D1119, #0A0D13);
+    box-shadow: 0 14px 34px -16px rgba(10,13,19,.55), 0 0 0 1px rgba(255,255,255,.05) inset;
+    --pink: #E9EDF4; --psub: #B9C2D0; --pmut: #7A8598; --pline: #232B3B; --rowline: #161B26;
+    --pamber: #FFB300; --pcyan: #4FD1E0; --pgreen: #35D07F;
+    --pglow: rgba(255,179,0,.35); --pcyanglow: rgba(79,209,224,.65);
+    color: var(--pink); position: relative;
   }
-  .pb-dest-sub { margin: 0; font-size: 14px; color: var(--psub); letter-spacing: .3em; }
+  .led::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: repeating-linear-gradient(0deg, rgba(255,255,255,.03) 0 1px, transparent 1px 3px);
+  }
 
-  .pb-route { padding: 8px 20px 2px; }
+  .pb-hero { padding: 16px 20px 4px; }
+  .pb-label { margin: 0; font-size: 11px; letter-spacing: .2em; color: var(--pmut); }
+  .pb-dest { margin: 6px 0 2px; font-size: 50px; font-weight: 700; letter-spacing: .04em; color: var(--pamber); text-shadow: 0 0 22px var(--pglow); }
+  .pb-dest-sub { margin: 0; font-size: 13.5px; color: var(--psub); letter-spacing: .28em; }
+
+  .pb-route { padding: 6px 20px 0; }
   .pb-route svg { width: 100%; height: auto; display: block; }
   .pb-route .base { stroke: var(--pline); stroke-width: 2; fill: none; stroke-dasharray: 3 6; }
-  .pb-route .draw {
-    stroke: var(--pcyan); stroke-width: 2; fill: none;
-    stroke-dasharray: 330; stroke-dashoffset: 330;
-    filter: drop-shadow(0 0 5px var(--pcyanglow));
-  }
-  .pb-plane {
-    fill: var(--pcyan);
-    offset-path: path("M20 86 C 100 16, 220 16, 300 86");
-    offset-distance: 0%;
-    filter: drop-shadow(0 0 6px var(--pcyanglow));
-  }
-  .pb-dot-o { fill: var(--pamber); }
-  .pb-dot-d { fill: var(--pcyan); }
-  .pb-route-labels {
-    display: flex; justify-content: space-between;
-    font-size: 12px; letter-spacing: .12em; color: var(--pmut);
-    padding: 0 22px 6px;
-  }
+  .pb-route .draw { stroke: var(--pcyan); stroke-width: 2; fill: none; stroke-dasharray: 330; stroke-dashoffset: 330; filter: drop-shadow(0 0 5px var(--pcyanglow)); }
+  .pb-plane { fill: var(--pcyan); offset-path: path("M20 86 C 100 16, 220 16, 300 86"); offset-distance: 0%; filter: drop-shadow(0 0 6px var(--pcyanglow)); }
+  .pb-route-labels { display: flex; justify-content: space-between; font-size: 12px; letter-spacing: .1em; color: var(--pmut); padding: 0 2px 12px; }
   .pb-route-labels b { color: var(--pink); }
 
-  .pb-board {
-    margin: 18px 14px 0;
-    background: var(--boardbg, transparent);
-    border: 1px solid var(--pline);
-    border-radius: 10px; overflow: hidden;
-    box-shadow: var(--boardshadow, none);
-  }
-  .pb-board-head, .pb-row {
-    display: grid; grid-template-columns: 74px 1fr 58px 74px;
-    gap: 8px; padding: 10px 12px; align-items: center;
-    font-size: 12.5px;
-  }
-  .pb-board-head {
-    background: var(--headbg); color: var(--headink);
-    font-size: 10px; letter-spacing: .2em;
-    border-bottom: 1px solid var(--pline);
-  }
-  .pb-row { border-bottom: 1px solid var(--rowline); opacity: 0; color: var(--pboardink, var(--pink)); }
-  .pb-row:last-child { border-bottom: 0; }
-  .pb-row .no { color: var(--pamber); font-weight: 700; }
-  .pb-row .tm { color: var(--pmut); font-variant-numeric: tabular-nums; }
-  .pb-st { font-size: 10.5px; letter-spacing: .1em; padding: 3px 0; text-align: center; border-radius: 3px; }
+  /* 航班板（在 LED 內） */
+  .pb-board { border-top: 1px solid var(--pline); }
+  .pb-board-head, .pb-frow { display: grid; grid-template-columns: 66px 1fr 62px 68px; gap: 8px; padding: 9px 14px; align-items: center; font-size: 12.5px; }
+  .pb-board-head { color: var(--pmut); font-size: 10px; letter-spacing: .2em; }
+  .pb-frow { border-top: 1px solid var(--rowline); opacity: 0; }
+  .pb-frow .no { color: var(--pamber); font-weight: 700; }
+  .pb-frow .rt { color: var(--pink); }
+  .pb-frow .rt small { display: block; color: var(--pmut); font-size: 10.5px; letter-spacing: .04em; margin-top: 2px; }
+  .pb-frow .tm { color: var(--psub); font-variant-numeric: tabular-nums; }
+  .pb-frow .tm small { display: block; color: var(--pmut); font-size: 10.5px; }
+  .pb-st { font-size: 10px; letter-spacing: .08em; padding: 3px 0; text-align: center; border-radius: 4px; }
   .pb-st.ok { color: var(--pgreen); border: 1px solid color-mix(in srgb, var(--pgreen) 42%, transparent); }
-  .pb-st.todo { color: var(--pamber); border: 1px solid color-mix(in srgb, var(--pamber) 42%, transparent); animation: pbBlink 1.3s steps(2, start) infinite; }
+
+  /* 住宿時間軸（亮卡片） */
+  .pb-sec { margin: 22px 20px 12px; font-size: 10.5px; letter-spacing: .3em; color: var(--pmut); display: flex; align-items: center; gap: 10px; }
+  .pb-sec::after { content: ""; flex: 1; height: 1px; background: var(--pline); }
+  .pb-stays { padding: 0 14px; display: flex; flex-direction: column; gap: 10px; }
+  .stay {
+    display: grid; grid-template-columns: 46px 1fr auto; gap: 12px; align-items: center;
+    background: var(--cardbg); border: 1px solid var(--pline); border-radius: 14px;
+    padding: 12px 14px; box-shadow: var(--cardshadow); opacity: 0;
+  }
+  .stay .nights { text-align: center; }
+  .stay .nights b { display: block; font-size: 20px; color: var(--pcyan); font-weight: 700; line-height: 1; }
+  .stay .nights span { font-size: 10px; color: var(--pmut); letter-spacing: .1em; }
+  .stay .name { font-size: 14px; font-weight: 700; margin: 0; }
+  .stay .area { font-size: 11.5px; color: var(--pmut); margin: 3px 0 0; letter-spacing: .04em; }
+  .stay .dates { font-size: 11px; color: var(--psub); font-variant-numeric: tabular-nums; text-align: right; }
+
+  /* 待辦（可點） */
+  .pb-todos { padding: 0 14px; display: flex; flex-direction: column; gap: 8px; }
+  .pb-item {
+    display: flex; align-items: center; gap: 12px; background: var(--cardbg);
+    border: 1px solid var(--pline); border-radius: 12px; padding: 11px 14px;
+    font-size: 13.5px; font-weight: 600; user-select: none; cursor: pointer; opacity: 0;
+    transition: transform .15s ease, border-color .2s ease;
+  }
+  .pb-item:active { transform: scale(.98); }
+  .pb-box { flex: none; width: 22px; height: 22px; border: 2px solid var(--pmut); border-radius: 7px; display: grid; place-items: center; color: transparent; font-size: 13px; font-weight: 800; transition: all .2s cubic-bezier(.2,1.6,.4,1); }
+  .pb-item.done .pb-box { background: var(--pgreen); border-color: var(--pgreen); color: #04120B; transform: rotate(-6deg) scale(1.06); }
+  .pb-item.done .pb-txt { color: var(--pmut); text-decoration: line-through; }
+  .pb-item .stat { margin-left: auto; font-size: 10px; letter-spacing: .1em; color: var(--pamber); border: 1px solid color-mix(in srgb, var(--pamber) 42%, transparent); border-radius: 4px; padding: 2px 7px; animation: pbBlink 1.3s steps(2,start) infinite; }
+  .pb-item.done .stat { display: none; }
   @keyframes pbBlink { 50% { opacity: .35; } }
 
-  .pb-days { padding: 20px 14px 18px; }
-  .pb-sec { margin: 0 6px 10px; font-size: 10.5px; letter-spacing: .3em; color: var(--pmut); }
-  .pb-day {
-    display: flex; gap: 14px; padding: 11px 8px;
-    border-left: 2px solid var(--pline);
-    margin-left: 6px; opacity: 0;
-    font-size: 13.5px;
-  }
-  .pb-day:hover { border-left-color: var(--pcyan); background: color-mix(in srgb, var(--pcyan) 5%, transparent); }
-  .pb-day .d { color: var(--pcyan); flex: none; width: 42px; font-variant-numeric: tabular-nums; font-weight: 700; }
+  /* 行程 */
+  .pb-days { padding: 0 14px 18px; }
+  .pb-day { display: flex; gap: 12px; padding: 11px 8px; border-left: 2px solid var(--pline); margin-left: 6px; opacity: 0; font-size: 13px; }
+  .pb-day:hover { border-left-color: var(--pcyan); background: color-mix(in srgb, var(--pcyan) 6%, transparent); }
+  .pb-day .d { color: var(--pcyan); flex: none; width: 46px; font-variant-numeric: tabular-nums; font-weight: 700; }
+  .pb-day .d small { display: block; color: var(--pmut); font-size: 9.5px; font-weight: 500; }
   .pb-day .t { color: var(--pink); }
-  .pb-day .m { margin-left: auto; color: var(--pmut); font-size: 11px; }
+  .pb-day .m { margin-left: auto; color: var(--pmut); font-size: 10.5px; align-self: center; }
 
   .pb-nav {
-    position: sticky; bottom: 0; z-index: 5;
-    display: flex; justify-content: space-around;
-    background: var(--navbg); backdrop-filter: blur(8px);
-    border-top: 1px solid var(--pline);
-    padding: 12px 0 20px;
-    font-size: 11px; letter-spacing: .22em; color: var(--pmut);
+    position: sticky; bottom: 0; z-index: 5; display: flex; justify-content: space-around;
+    background: var(--navbg); backdrop-filter: blur(8px); border-top: 1px solid var(--pline);
+    padding: 12px 0 20px; font-size: 11px; letter-spacing: .2em; color: var(--pmut);
   }
   .pb-nav .on { color: var(--pamber); text-shadow: 0 0 12px var(--pglow); font-weight: 700; }
 
-  /* B 進場動畫（三版共用） */
+  .replay { border: 1px solid var(--line); background: var(--card); color: var(--muted); border-radius: 999px; padding: 7px 18px; font-size: 13px; }
+  .replay:hover { color: var(--ink); }
+
+  /* 進場動畫 */
   .pb.play .pb-hero { animation: pbIn .5s ease both; }
-  .pb.play .draw { animation: pbDraw 1.6s ease-out .5s forwards; }
-  .pb.play .pb-plane { animation: pbFly 1.6s ease-out .5s forwards; }
-  .pb.play .pb-row { animation: pbIn .4s ease both; }
-  .pb.play .pb-row:nth-child(2) { animation-delay: .5s; }
-  .pb.play .pb-row:nth-child(3) { animation-delay: .62s; }
-  .pb.play .pb-row:nth-child(4) { animation-delay: .74s; }
-  .pb.play .pb-row:nth-child(5) { animation-delay: .86s; }
+  .pb.play .draw { animation: pbDraw 1.6s ease-out .45s forwards; }
+  .pb.play .pb-plane { animation: pbFly 1.6s ease-out .45s forwards; }
+  .pb.play .pb-frow { animation: pbIn .4s ease both; }
+  .pb.play .pb-frow:nth-child(2) { animation-delay: .45s; }
+  .pb.play .pb-frow:nth-child(3) { animation-delay: .57s; }
+  .pb.play .stay { animation: pbUp .5s cubic-bezier(.2,.8,.2,1) both; }
+  .pb.play .stay:nth-child(1) { animation-delay: .7s; }
+  .pb.play .stay:nth-child(2) { animation-delay: .82s; }
+  .pb.play .stay:nth-child(3) { animation-delay: .94s; }
+  .pb.play .pb-item { animation: pbUp .5s ease both; }
+  .pb.play .pb-item:nth-child(1) { animation-delay: 1.0s; }
+  .pb.play .pb-item:nth-child(2) { animation-delay: 1.08s; }
+  .pb.play .pb-item:nth-child(3) { animation-delay: 1.16s; }
+  .pb.play .pb-item:nth-child(4) { animation-delay: 1.24s; }
   .pb.play .pb-day { animation: pbIn .4s ease both; }
-  .pb.play .pb-day:nth-child(2) { animation-delay: 1.0s; }
-  .pb.play .pb-day:nth-child(3) { animation-delay: 1.1s; }
-  .pb.play .pb-day:nth-child(4) { animation-delay: 1.2s; }
-  .pb.play .pb-day:nth-child(5) { animation-delay: 1.3s; }
+  .pb.play .pb-day:nth-child(1) { animation-delay: 1.2s; }
+  .pb.play .pb-day:nth-child(2) { animation-delay: 1.3s; }
+  .pb.play .pb-day:nth-child(3) { animation-delay: 1.4s; }
+  .pb.play .pb-day:nth-child(4) { animation-delay: 1.5s; }
+  .pb.play .pb-day:nth-child(5) { animation-delay: 1.6s; }
+  .pb.play .pb-day:nth-child(6) { animation-delay: 1.7s; }
+  .pb.play .pb-day:nth-child(7) { animation-delay: 1.8s; }
+  .pb.play .pb-day:nth-child(8) { animation-delay: 1.9s; }
   @keyframes pbIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  @keyframes pbUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
   @keyframes pbDraw { to { stroke-dashoffset: 0; } }
   @keyframes pbFly { from { offset-distance: 0%; } to { offset-distance: 100%; } }
-
-  /* ---------- 版本 1「月台白」：全亮面 ---------- */
-  .pb.v1 {
-    --pbg: #F3F5F7;
-    --pink: #18222E;
-    --psub: #46525F;
-    --pmut: #67737F;
-    --pline: #D8DEE6;
-    --rowline: #E7EBF0;
-    --pamber: #B36B00;
-    --pamberhero: #C27400;
-    --pcyan: #0C7C94;
-    --pgreen: #15854F;
-    --pglow: transparent;
-    --pcyanglow: transparent;
-    --headbg: #18222E;
-    --headink: #DFE5EC;
-    --boardbg: #FFFFFF;
-    --boardshadow: 0 6px 18px -12px rgba(24,34,46,.22);
-    --navbg: rgba(243,245,247,.92);
-  }
-
-  /* ---------- 版本 2「掛牆板」：亮介面＋發光 LED 板 ---------- */
-  .pb.v2 {
-    --pbg: #EEF1F4;
-    --pink: #18222E;
-    --psub: #46525F;
-    --pmut: #67737F;
-    --pline: #D8DEE6;
-    --rowline: #E7EBF0;
-    --pamber: #B36B00;
-    --pamberhero: #C27400;
-    --pcyan: #0C7C94;
-    --pgreen: #15854F;
-    --pglow: transparent;
-    --pcyanglow: transparent;
-    --headbg: #18222E;
-    --headink: #DFE5EC;
-    --boardbg: #FFFFFF;
-    --boardshadow: 0 6px 18px -12px rgba(24,34,46,.22);
-    --navbg: rgba(238,241,244,.92);
-  }
-  .pb.v2 .pb-herowrap {
-    --pink: #E9EDF4;
-    --psub: #B9C2D0;
-    --pmut: #7A8598;
-    --pline: #232B3B;
-    --pamber: #FFB300;
-    --pamberhero: #FFB300;
-    --pcyan: #4FD1E0;
-    --pglow: rgba(255,179,0,.35);
-    --pcyanglow: rgba(79,209,224,.6);
-    --heromargin: 12px 14px 0;
-    --herobg: linear-gradient(180deg, #0D1119, #0A0D13);
-    --heroradius: 16px;
-    --heropad: 2px 0 8px;
-    --heroshadow: 0 14px 34px -16px rgba(10,13,19,.55), 0 0 0 1px rgba(255,255,255,.04) inset;
-  }
-  .pb.v2 .pb-board {
-    --pink: #E9EDF4;
-    --pboardink: #E9EDF4;
-    --pmut: #7A8598;
-    --pline: #232B3B;
-    --rowline: #161B26;
-    --pamber: #FFB300;
-    --pcyan: #4FD1E0;
-    --pgreen: #35D07F;
-    --headbg: #10141D;
-    --headink: #7A8598;
-    --boardbg: #0C1017;
-    --boardshadow: 0 14px 34px -16px rgba(10,13,19,.55);
-  }
-
-  /* ---------- 版本 3：原版 Dark（對照用） ---------- */
-  .pb.vd {
-    --pbg: #0A0D13;
-    --pink: #E9EDF4;
-    --psub: #B9C2D0;
-    --pmut: #7A8598;
-    --pline: #232B3B;
-    --rowline: #161B26;
-    --pamber: #FFB300;
-    --pamberhero: #FFB300;
-    --pcyan: #4FD1E0;
-    --pgreen: #35D07F;
-    --pglow: rgba(255,179,0,.35);
-    --pcyanglow: rgba(79,209,224,.6);
-    --headbg: #10141D;
-    --headink: #7A8598;
-    --boardbg: transparent;
-    --navbg: rgba(10,13,19,.9);
-  }
-  .pb.vd::after {
-    content: ""; position: sticky; display: block; bottom: 0; margin-top: -100%;
-    height: 100%; pointer-events: none;
-    background: repeating-linear-gradient(0deg, rgba(255,255,255,.025) 0 1px, transparent 1px 3px);
-  }
 
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: .01s !important; animation-delay: 0s !important; transition: none !important; }
   }
 
-  footer {
-    max-width: 720px; margin: 0 auto; padding: 0 20px 60px;
-    color: var(--muted); font-size: 13.5px; line-height: 1.8; text-align: center;
-  }
+  footer { max-width: 720px; margin: 0 auto; padding: 0 20px 60px; color: var(--muted); font-size: 13.5px; line-height: 1.8; text-align: center; }
 </style>
 
 <header class="chrome-head">
-  <p class="eyebrow">travel-agent · design round 2</p>
-  <h1>方案 B「發車板」— Light Mode 兩種詮釋</h1>
-  <p class="sub">切換分頁比較，動畫會重播。看完告訴我往哪個方向繼續調。</p>
+  <p class="eyebrow">travel-agent · 版本 2 掛牆板 · 真實行程</p>
+  <h1>大阪關西行 · 你的專屬發車板</h1>
+  <p class="sub">已套入真實資料。可切換亮／暗模式，並重播進場動畫。</p>
 </header>
 
-<nav class="tabs" role="tablist" aria-label="版本">
-  <button class="tab" role="tab" aria-selected="true" data-proto="v1">1・月台白<span class="en">ALL LIGHT</span></button>
-  <button class="tab" role="tab" aria-selected="false" data-proto="v2">2・掛牆板<span class="en">LIGHT + LED</span></button>
-  <button class="tab" role="tab" aria-selected="false" data-proto="vd">原版 Dark<span class="en">REFERENCE</span></button>
-</nav>
+<div class="toolbar">
+  <button class="chip" id="theme-toggle" aria-pressed="false">🌙 切換深色</button>
+  <button class="replay" id="replay">↻ 重播動畫</button>
+</div>
 
 <main>
   <div class="stage">
     <div class="phone">
       <div class="screen">
         <div class="notch"></div>
-
-        <!-- ============ 版本 1 月台白 ============ -->
-        <section class="proto pb v1 active play" id="proto-v1" aria-label="版本 1 月台白">
+        <section class="pb play" id="app" aria-label="版本 2 掛牆板 App">
           <div class="pb-top">
             <span class="pb-dot"></span><span>LIVE</span>
             <span class="pb-clock">--:--:--</span>
           </div>
-          <div class="pb-herowrap">
+
+          <!-- 發光 LED 板：目的地 + 航線 + 航班 -->
+          <div class="led">
             <div class="pb-hero">
-              <p class="pb-label">NEXT DEPARTURE・還有 124 天</p>
-              <h2 class="pb-dest" data-scramble="TOKYO">TOKYO</h2>
-              <p class="pb-dest-sub" data-scramble="東京・成田 NARITA">東京・成田 NARITA</p>
+              <p class="pb-label">NEXT DEPARTURE · <span id="countdown">還有 -- 天</span></p>
+              <h2 class="pb-dest" data-scramble="OSAKA">OSAKA</h2>
+              <p class="pb-dest-sub" data-scramble="大阪・關西 KIX">大阪・關西 KIX</p>
             </div>
             <div class="pb-route">
               <svg viewBox="0 0 320 100" aria-hidden="true">
                 <path class="base" d="M20 86 C 100 16, 220 16, 300 86" />
                 <path class="draw" d="M20 86 C 100 16, 220 16, 300 86" />
                 <circle class="pb-plane" r="5" />
-                <circle class="pb-dot-o" cx="20" cy="86" r="4" />
-                <circle class="pb-dot-d" cx="300" cy="86" r="4" />
+                <circle cx="20" cy="86" r="4" fill="#FFB300" />
+                <circle cx="300" cy="86" r="4" fill="#4FD1E0" />
               </svg>
             </div>
-            <div class="pb-route-labels"><b>TPE 台北</b><span>3h 40m</span><b>NRT 東京</b></div>
+            <div class="pb-route-labels"><b>TPE 台北</b><span>IT212 · 2h 45m</span><b>KIX 關西</b></div>
+
+            <div class="pb-board">
+              <div class="pb-board-head"><span>航班</span><span>路線</span><span>時間</span><span>狀態</span></div>
+              <div class="pb-frow">
+                <span class="no">IT212</span>
+                <span class="rt">台北 → 關西<small>T1 · 座位 8F / 8E</small></span>
+                <span class="tm">15:15<small>10/10 五</small></span>
+                <span class="pb-st ok">已預訂</span>
+              </div>
+              <div class="pb-frow">
+                <span class="no">IT211</span>
+                <span class="rt">關西 → 台北<small>T1 · 座位 8F / 8E</small></span>
+                <span class="tm">11:15<small>10/17 五</small></span>
+                <span class="pb-st ok">已預訂</span>
+              </div>
+            </div>
           </div>
 
-          <div class="pb-board">
-            <div class="pb-board-head"><span>班次</span><span>項目</span><span>時間</span><span>狀態</span></div>
-            <div class="pb-row"><span class="no">BR198</span><span>台北 → 成田</span><span class="tm">09:00</span><span class="pb-st ok">已預訂</span></div>
-            <div class="pb-row"><span class="no">HOTEL</span><span>新宿・5 泊</span><span class="tm">15:00</span><span class="pb-st ok">已預訂</span></div>
-            <div class="pb-row"><span class="no">JR-P</span><span>JR PASS 7 日券</span><span class="tm">--:--</span><span class="pb-st todo">待辦</span></div>
-            <div class="pb-row"><span class="no">TDR</span><span>迪士尼門票</span><span class="tm">--:--</span><span class="pb-st todo">待辦</span></div>
+          <!-- 住宿時間軸 -->
+          <p class="pb-sec">住宿 · STAYS</p>
+          <div class="pb-stays">
+            <div class="stay">
+              <div class="nights"><b>1</b><span>泊</span></div>
+              <div><p class="name">Pine Villa</p><p class="area">關西機場・臨空城 Rinku</p></div>
+              <div class="dates">10/10<br>– 10/11</div>
+            </div>
+            <div class="stay">
+              <div class="nights"><b>2</b><span>泊</span></div>
+              <div><p class="name">Airbnb 民宿</p><p class="area">大阪市區</p></div>
+              <div class="dates">10/11<br>– 10/13</div>
+            </div>
+            <div class="stay">
+              <div class="nights"><b>4</b><span>泊</span></div>
+              <div><p class="name">Quintessa 大阪梅田</p><p class="area">梅田 Umeda</p></div>
+              <div class="dates">10/13<br>– 10/17</div>
+            </div>
           </div>
 
+          <!-- 待辦 -->
+          <p class="pb-sec">出發前待辦 · TO-DO</p>
+          <div class="pb-todos">
+            <div class="pb-item" tabindex="0"><span class="pb-box">✓</span><span class="pb-txt">買 ICOCA / 交通卡</span><span class="stat">待辦</span></div>
+            <div class="pb-item" tabindex="0"><span class="pb-box">✓</span><span class="pb-txt">環球影城 USJ 門票</span><span class="stat">待辦</span></div>
+            <div class="pb-item done" tabindex="0"><span class="pb-box">✓</span><span class="pb-txt">eSIM 上網卡</span><span class="stat">待辦</span></div>
+            <div class="pb-item" tabindex="0"><span class="pb-box">✓</span><span class="pb-txt">換日幣現金</span><span class="stat">待辦</span></div>
+          </div>
+
+          <!-- 行程草稿 -->
+          <p class="pb-sec">行程草稿 · ITINERARY</p>
           <div class="pb-days">
-            <p class="pb-sec">ITINERARY・行程</p>
-            <div class="pb-day"><span class="d">DAY 1</span><span class="t">抵達・新宿夜景</span><span class="m">TOKYO</span></div>
-            <div class="pb-day"><span class="d">DAY 2</span><span class="t">淺草・晴空塔</span><span class="m">ASAKUSA</span></div>
-            <div class="pb-day"><span class="d">DAY 3</span><span class="t">鎌倉・江之電</span><span class="m">KAMAKURA</span></div>
-            <div class="pb-day"><span class="d">DAY 4</span><span class="t">河口湖・富士山</span><span class="m">FUJI</span></div>
+            <div class="pb-day"><span class="d">DAY 1<small>10/10 五</small></span><span class="t">抵達關西・臨空城 Outlet</span><span class="m">RINKU</span></div>
+            <div class="pb-day"><span class="d">DAY 2<small>10/11 六</small></span><span class="t">難波・心齋橋・道頓堀</span><span class="m">NAMBA</span></div>
+            <div class="pb-day"><span class="d">DAY 3<small>10/12 日</small></span><span class="t">京都・伏見稻荷・清水寺</span><span class="m">KYOTO</span></div>
+            <div class="pb-day"><span class="d">DAY 4<small>10/13 一</small></span><span class="t">奈良餵鹿 → 梅田入住</span><span class="m">NARA</span></div>
+            <div class="pb-day"><span class="d">DAY 5<small>10/14 二</small></span><span class="t">環球影城 USJ 一日</span><span class="m">USJ</span></div>
+            <div class="pb-day"><span class="d">DAY 6<small>10/15 三</small></span><span class="t">大阪城・中之島</span><span class="m">OSAKA</span></div>
+            <div class="pb-day"><span class="d">DAY 7<small>10/16 四</small></span><span class="t">梅田購物・自由日</span><span class="m">UMEDA</span></div>
+            <div class="pb-day"><span class="d">DAY 8<small>10/17 五</small></span><span class="t">關西機場・回程 IT211</span><span class="m">KIX</span></div>
           </div>
 
           <nav class="pb-nav" aria-hidden="true">
-            <span class="on">BOARD</span><span>DAYS</span><span>CHAT</span><span>MENU</span>
-          </nav>
-        </section>
-
-        <!-- ============ 版本 2 掛牆板 ============ -->
-        <section class="proto pb v2" id="proto-v2" aria-label="版本 2 掛牆板">
-          <div class="pb-top">
-            <span class="pb-dot"></span><span>LIVE</span>
-            <span class="pb-clock">--:--:--</span>
-          </div>
-          <div class="pb-herowrap">
-            <div class="pb-hero">
-              <p class="pb-label">NEXT DEPARTURE・還有 124 天</p>
-              <h2 class="pb-dest" data-scramble="TOKYO">TOKYO</h2>
-              <p class="pb-dest-sub" data-scramble="東京・成田 NARITA">東京・成田 NARITA</p>
-            </div>
-            <div class="pb-route">
-              <svg viewBox="0 0 320 100" aria-hidden="true">
-                <path class="base" d="M20 86 C 100 16, 220 16, 300 86" />
-                <path class="draw" d="M20 86 C 100 16, 220 16, 300 86" />
-                <circle class="pb-plane" r="5" />
-                <circle class="pb-dot-o" cx="20" cy="86" r="4" />
-                <circle class="pb-dot-d" cx="300" cy="86" r="4" />
-              </svg>
-            </div>
-            <div class="pb-route-labels"><b>TPE 台北</b><span>3h 40m</span><b>NRT 東京</b></div>
-          </div>
-
-          <div class="pb-board">
-            <div class="pb-board-head"><span>班次</span><span>項目</span><span>時間</span><span>狀態</span></div>
-            <div class="pb-row"><span class="no">BR198</span><span>台北 → 成田</span><span class="tm">09:00</span><span class="pb-st ok">已預訂</span></div>
-            <div class="pb-row"><span class="no">HOTEL</span><span>新宿・5 泊</span><span class="tm">15:00</span><span class="pb-st ok">已預訂</span></div>
-            <div class="pb-row"><span class="no">JR-P</span><span>JR PASS 7 日券</span><span class="tm">--:--</span><span class="pb-st todo">待辦</span></div>
-            <div class="pb-row"><span class="no">TDR</span><span>迪士尼門票</span><span class="tm">--:--</span><span class="pb-st todo">待辦</span></div>
-          </div>
-
-          <div class="pb-days">
-            <p class="pb-sec">ITINERARY・行程</p>
-            <div class="pb-day"><span class="d">DAY 1</span><span class="t">抵達・新宿夜景</span><span class="m">TOKYO</span></div>
-            <div class="pb-day"><span class="d">DAY 2</span><span class="t">淺草・晴空塔</span><span class="m">ASAKUSA</span></div>
-            <div class="pb-day"><span class="d">DAY 3</span><span class="t">鎌倉・江之電</span><span class="m">KAMAKURA</span></div>
-            <div class="pb-day"><span class="d">DAY 4</span><span class="t">河口湖・富士山</span><span class="m">FUJI</span></div>
-          </div>
-
-          <nav class="pb-nav" aria-hidden="true">
-            <span class="on">BOARD</span><span>DAYS</span><span>CHAT</span><span>MENU</span>
-          </nav>
-        </section>
-
-        <!-- ============ 原版 Dark（對照） ============ -->
-        <section class="proto pb vd" id="proto-vd" aria-label="原版 Dark 對照">
-          <div class="pb-top">
-            <span class="pb-dot"></span><span>LIVE</span>
-            <span class="pb-clock">--:--:--</span>
-          </div>
-          <div class="pb-herowrap">
-            <div class="pb-hero">
-              <p class="pb-label">NEXT DEPARTURE・還有 124 天</p>
-              <h2 class="pb-dest" data-scramble="TOKYO">TOKYO</h2>
-              <p class="pb-dest-sub" data-scramble="東京・成田 NARITA">東京・成田 NARITA</p>
-            </div>
-            <div class="pb-route">
-              <svg viewBox="0 0 320 100" aria-hidden="true">
-                <path class="base" d="M20 86 C 100 16, 220 16, 300 86" />
-                <path class="draw" d="M20 86 C 100 16, 220 16, 300 86" />
-                <circle class="pb-plane" r="5" />
-                <circle class="pb-dot-o" cx="20" cy="86" r="4" />
-                <circle class="pb-dot-d" cx="300" cy="86" r="4" />
-              </svg>
-            </div>
-            <div class="pb-route-labels"><b>TPE 台北</b><span>3h 40m</span><b>NRT 東京</b></div>
-          </div>
-
-          <div class="pb-board">
-            <div class="pb-board-head"><span>班次</span><span>項目</span><span>時間</span><span>狀態</span></div>
-            <div class="pb-row"><span class="no">BR198</span><span>台北 → 成田</span><span class="tm">09:00</span><span class="pb-st ok">已預訂</span></div>
-            <div class="pb-row"><span class="no">HOTEL</span><span>新宿・5 泊</span><span class="tm">15:00</span><span class="pb-st ok">已預訂</span></div>
-            <div class="pb-row"><span class="no">JR-P</span><span>JR PASS 7 日券</span><span class="tm">--:--</span><span class="pb-st todo">待辦</span></div>
-            <div class="pb-row"><span class="no">TDR</span><span>迪士尼門票</span><span class="tm">--:--</span><span class="pb-st todo">待辦</span></div>
-          </div>
-
-          <div class="pb-days">
-            <p class="pb-sec">ITINERARY・行程</p>
-            <div class="pb-day"><span class="d">DAY 1</span><span class="t">抵達・新宿夜景</span><span class="m">TOKYO</span></div>
-            <div class="pb-day"><span class="d">DAY 2</span><span class="t">淺草・晴空塔</span><span class="m">ASAKUSA</span></div>
-            <div class="pb-day"><span class="d">DAY 3</span><span class="t">鎌倉・江之電</span><span class="m">KAMAKURA</span></div>
-            <div class="pb-day"><span class="d">DAY 4</span><span class="t">河口湖・富士山</span><span class="m">FUJI</span></div>
-          </div>
-
-          <nav class="pb-nav" aria-hidden="true">
-            <span class="on">BOARD</span><span>DAYS</span><span>CHAT</span><span>MENU</span>
+            <span class="on">BOARD</span><span>STAYS</span><span>DAYS</span><span>CHAT</span>
           </nav>
         </section>
       </div>
     </div>
-    <button class="replay" id="replay">↻ 重播動畫</button>
   </div>
 
   <aside class="notes">
-    <article class="note active" data-note="v1">
-      <h2>版本 1 「月台白」</h2>
-      <p class="tagline">全亮面 — 白晝月台的印刷時刻表感</p>
-      <div class="note-card"><h3>做法</h3><p>整個介面轉為冷調白底，看板改成白色卡片＋深藍表頭條（像 JR 月台看板），琥珀色降為適合亮底的琥珀棕，航線改為藍綠色。所有動畫保留：翻牌解碼、航線描邊、飛機飛行、待辦閃爍、即時東京時鐘。</p></div>
-      <div class="note-card"><h3>特點</h3><ul><li>白天戶外看最清楚，最省眼</li><li>乾淨、印刷感，資訊對比強</li><li>發光效果移除，整體更收斂</li></ul></div>
-    </article>
-
-    <article class="note" data-note="v2">
-      <h2>版本 2 「掛牆板」</h2>
-      <p class="tagline">亮色介面＋一塊真正會發光的 LED 板</p>
-      <div class="note-card"><h3>做法</h3><p>頁面是亮的，但把「目的地＋航線」和「班次看板」做成兩塊掛在牆上的深色 LED 板 — 琥珀字和青色航線保留原版的發光效果。亮暗對比讓發車板成為視覺主角。</p></div>
-      <div class="note-card"><h3>特點</h3><ul><li>保留原版最迷人的「發光琥珀字」</li><li>亮色介面日間好讀，重點區域仍有夜行感</li><li>層次最豐富，個性最強</li></ul></div>
-    </article>
-
-    <article class="note" data-note="vd">
-      <h2>原版 Dark（對照用）</h2>
-      <p class="tagline">第一輪的深色版本，方便比較</p>
-      <div class="note-card"><h3>說明</h3><p>保留在這裡當參照。正式實作時可以做成「亮色為主、支援深色模式」— 深色模式就直接用這一版。</p></div>
+    <article class="note">
+      <h2>版本 2「掛牆板」· 已套真實資料</h2>
+      <p class="tagline">亮色介面 + 一塊會發光的 LED 發車板</p>
+      <div class="note-card"><h3>這次放進去的真實資料</h3><ul>
+        <li>目的地更正為 <b>大阪・關西 KIX</b>（原型誤植東京）</li>
+        <li>航班 <b>IT212 / IT211</b>，時間、航廈、座位 8F/8E</li>
+        <li>三段住宿時間軸：機場 Pine Villa → 大阪 Airbnb → 梅田 Quintessa</li>
+        <li>倒數天數即時計算（到 10/10 出發）</li>
+      </ul></div>
+      <div class="note-card"><h3>可以直接玩</h3><ul>
+        <li>右上 <b>切換深色</b> — 展示深色模式（LED 板永遠發光）</li>
+        <li>待辦可以 <b>直接點打勾</b></li>
+        <li>OSAKA 翻牌解碼、航線＋飛機、東京時鐘皆為動畫</li>
+      </ul></div>
+      <div class="note-card"><h3>還是草稿的部分</h3><p><span class="draft">行程 8 天</span>目前是我依關西常見路線排的建議稿（京都・奈良・USJ…），實作後可以用 App 裡的 AI 對話一起調整。</p></div>
+      <div class="note-card"><h3>下一步</h3><p>如果這個方向 OK，我就把它<b>正式實作進 App</b>（接後端資料與 AI 對話）。想微調的話也可以說：重點色、密度、圓角、字體、動畫節奏。</p></div>
     </article>
   </aside>
 </main>
 
 <footer>
-  可以繼續調的方向：重點色（琥珀 → 藍／綠／紅）、資訊密度、圓角大小、動畫節奏快慢、字體粗細。<br />
-  告訴我「選版本幾＋想調什麼」，我繼續改；確定後就實作進正式網站。
+  預覽已套入你的真實大阪行資料。<br />
+  告訴我「可以實作」或想調整的地方，我就繼續。
 </footer>
 
 <script>
   const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const protos = { v1: document.getElementById('proto-v1'), v2: document.getElementById('proto-v2'), vd: document.getElementById('proto-vd') };
-  const tabs = document.querySelectorAll('.tab');
-  const notes = document.querySelectorAll('.note');
-  let current = 'v1';
+  const app = document.getElementById('app');
 
-  // --- 東京時鐘（三版共用） ---
-  const clockEls = document.querySelectorAll('.pb-clock');
+  // --- 大阪(東京時區)時鐘 ---
+  const clockEl = app.querySelector('.pb-clock');
   const fmt = new Intl.DateTimeFormat('zh-TW', { timeZone: 'Asia/Tokyo', hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' });
-  function tick() { const s = '東京 ' + fmt.format(new Date()); clockEls.forEach(el => el.textContent = s); }
-  tick();
-  setInterval(tick, 1000);
+  function tick() { clockEl.textContent = '大阪 ' + fmt.format(new Date()); }
+  tick(); setInterval(tick, 1000);
+
+  // --- 倒數（到 2026-10-10 出發） ---
+  const cd = document.getElementById('countdown');
+  function countdown() {
+    const dep = new Date('2026-10-10T15:15:00+09:00');
+    const days = Math.max(0, Math.ceil((dep - new Date()) / 86400000));
+    cd.textContent = days === 0 ? '今天出發！' : '還有 ' + days + ' 天';
+  }
+  countdown(); setInterval(countdown, 60000);
 
   // --- 翻牌解碼 ---
   const LATIN = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
@@ -557,9 +367,7 @@
   function scramble(el) {
     const final = el.dataset.scramble;
     if (REDUCED) { el.textContent = final; return; }
-    const chars = [...final];
-    let frame = 0;
-    const total = 26;
+    const chars = [...final]; let frame = 0; const total = 26;
     const timer = setInterval(() => {
       frame++;
       el.textContent = chars.map((c, i) => {
@@ -572,24 +380,28 @@
     }, 42);
   }
 
-  // --- 播放 / 切換 ---
-  function play(key) {
-    const el = protos[key];
-    el.scrollTop = 0;
-    el.classList.remove('play');
-    void el.offsetWidth;
-    el.classList.add('play');
-    el.querySelectorAll('[data-scramble]').forEach(scramble);
+  // --- 播放 ---
+  function play() {
+    app.scrollTop = 0;
+    app.classList.remove('play'); void app.offsetWidth; app.classList.add('play');
+    app.querySelectorAll('[data-scramble]').forEach(scramble);
   }
-  function activate(key) {
-    current = key;
-    tabs.forEach(t => t.setAttribute('aria-selected', String(t.dataset.proto === key)));
-    Object.entries(protos).forEach(([k, el]) => el.classList.toggle('active', k === key));
-    notes.forEach(n => n.classList.toggle('active', n.dataset.note === key));
-    play(key);
-  }
-  tabs.forEach(t => t.addEventListener('click', () => activate(t.dataset.proto)));
-  document.getElementById('replay').addEventListener('click', () => play(current));
+  document.getElementById('replay').addEventListener('click', play);
 
-  play('v1');
+  // --- 深色切換 ---
+  const tt = document.getElementById('theme-toggle');
+  tt.addEventListener('click', () => {
+    const dark = app.classList.toggle('dark');
+    tt.setAttribute('aria-pressed', String(dark));
+    tt.textContent = dark ? '☀️ 切換淺色' : '🌙 切換深色';
+  });
+
+  // --- 待辦互動 ---
+  app.querySelectorAll('.pb-item').forEach(item => {
+    const toggle = () => item.classList.toggle('done');
+    item.addEventListener('click', toggle);
+    item.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
+  });
+
+  play();
 </script>

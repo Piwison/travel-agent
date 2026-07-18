@@ -1,13 +1,19 @@
 {
-  "destination": "Japan",
-  "cities": [],
-  "dates": { "start": "", "end": "" },
-  "origin": "",
-  "travellers": null,
+  "destination": "Japan · Kansai (Osaka)",
+  "cities": ["Osaka", "Kyoto", "Nara"],
+  "dates": { "start": "2026-10-10", "end": "2026-10-17" },
+  "origin": "Taipei (TPE)",
+  "travellers": 2,
   "bookings": {
-    "flight": { "booked": true, "details": "" },
-    "hotel": { "booked": true, "details": "" }
+    "flight": {
+      "booked": true,
+      "details": "Tigerair, booking ZEMCQH. Outbound IT212 TPE T1 15:15 → KIX T1 19:00 on 2026-10-10 (~2h45m). Return IT211 KIX T1 11:15 → TPE T1 13:10 on 2026-10-17. Seats 8F/8E. Checked baggage 20kg (25kg for one leg)."
+    },
+    "hotel": {
+      "booked": true,
+      "details": "3 stays. (1) Pine Villa, near Kansai Airport (Rinku), 10/10–10/11, 1 night. (2) Airbnb (room 14659111), 10/11–10/13, 2 nights. (3) Quintessa Hotel Osaka Umeda, Umeda, 10/13–10/17, 4 nights."
+    }
   },
   "interests": [],
-  "notes": ""
+  "notes": "Travellers: Yuchen Chen & Yi Chen Lee. 8 days / 7 nights, Kansai-based (Osaka + day trips). Itinerary still to be planned."
 }
